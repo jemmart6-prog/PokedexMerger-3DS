@@ -1,0 +1,36 @@
+name: Experimental 3DS direct-cartridge build
+
+on:
+  push:
+    branches: [feature/direct-ds-cartridge]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: devkitpro/devkitarm:20260610
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack stable merger core
+        run: |
+          base64 -d PokedexMerger_3DS_Source.tar.xz.b64 | tar -xJf -
+      - name: Apply experimental cartridge integration
+        run: |
+          cp -R cartridge 3ds_pokedex_merger/
+          cd 3ds_pokedex_merger
+          python3 cartridge/patch_main.py
+          python3 cartridge/patch_build.py
+      - name: Run save-format regression tests
+        run: make -C 3ds_pokedex_merger test
+      - name: Compile 3DS cartridge build
+        run: make -C 3ds_pokedex_merger
+      - name: Upload experimental build
+        uses: actions/upload-artifact@v4
+        with:
+          name: PokedexMerger-3DSX-Cartridge-EXPERIMENTAL
+          path: 3ds_pokedex_merger/PokedexMerger.3dsx
+          if-no-files-found: error
