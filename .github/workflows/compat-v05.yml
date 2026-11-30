@@ -1,0 +1,30 @@
+name: Build Gen 4/5 Compatibility (Experimental)
+
+on:
+  push:
+    branches: [feature/gen4-gen5-compat-navigation]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: devkitpro/devkitarm:20260610
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack v0.5 app source
+        run: |
+          base64 -d PokedexMerger_3DS_v0.5.tar.xz.b64 | tar -xJf -
+      - name: Run save format regression tests
+        run: make -C 3ds_pokedex_merger test
+      - name: Compile for Nintendo 3DS
+        run: make -C 3ds_pokedex_merger
+      - name: Upload experimental app
+        uses: actions/upload-artifact@v4
+        with:
+          name: PokedexMerger-v0.5-Gen4-Gen5-Experimental
+          path: 3ds_pokedex_merger/PokedexMerger.3dsx
+          if-no-files-found: error
