@@ -18,7 +18,7 @@ jobs:
 
       - name: Unpack v0.5 base
         run: |
-          base64 -d PokedexMerger_3DS_Source.tar.xz.b64 | tar -xJf -
+          base64 -d PokedexMerger_3DS_v0.5.tar.xz.b64 | tar -xJf -
 
       - name: Apply v0.6 save-writer correction
         run: |
