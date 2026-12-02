@@ -36,7 +36,10 @@ edit("core/savewrite.cpp",
      'detect_save(verify) != original_family')
 edit("source/main.cpp",
      'Keep the game closed while saving.',
-     'Do not power off or remove SD while saving.')
+     'Do not power off or remove SD card.')
+edit("source/main.cpp",
+     'POKEDEX MERGER  v0.5',
+     'POKEDEX MERGER  v0.6')
 edit("core/savewrite.hpp",
      "Keep the source game closed and don't remove the SD card during writes.",
      "Do not power off the console or remove the SD card during writes.")
