@@ -1,0 +1,40 @@
+name: 3DS v0.6 Save-Validation Fix
+
+on:
+  push:
+    branches: [fix/v0.6-gen4-save-validation]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: devkitpro/devkitarm:20260610
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unpack v0.5 base
+        run: |
+          base64 -d PokedexMerger_3DS_Source.tar.xz.b64 | tar -xJf -
+
+      - name: Apply v0.6 save-writer correction
+        run: |
+          cp -R hotfixes 3ds_pokedex_merger/
+          cd 3ds_pokedex_merger
+          python3 hotfixes/v06_validate_destination.py
+
+      - name: Run all tests including Gen 4 writer regression
+        run: make -C 3ds_pokedex_merger test
+
+      - name: Compile 3DS homebrew
+        run: make -C 3ds_pokedex_merger
+
+      - name: Upload installable 3DSX
+        uses: actions/upload-artifact@v4
+        with:
+          name: PokedexMerger-v0.6-Checksum-Fix
+          path: 3ds_pokedex_merger/PokedexMerger.3dsx
+          if-no-files-found: error
